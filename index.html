@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de sección áurea</title>
+<meta name="description" content="Escribe la medida de una pared y obtén el otro lado según la sección áurea, en metros, centímetros, milímetros, pies y pulgadas.">
+<style>
+:root {
+  color-scheme: light dark;
+  --paper: #eef1f3; --sheet: #fbfcfd; --ink: #1b2a38; --soft: #546473;
+  --line: #c3ccd4; --control: #7b8995; --mark: #b3261e; --fill: #e3e9ee;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #131c25; --sheet: #1a2631; --ink: #e6edf3; --soft: #a3b2bf;
+    --line: #364654; --control: #748594; --mark: #ff8f80; --fill: #243441;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 1rem/1.5 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+}
+main { max-width: 66rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+h1 { font-size: clamp(1.7rem, 5vw, 2.4rem); line-height: 1.15; font-weight: 600; margin: 0 0 .5rem; text-wrap: balance; }
+.intro { margin: 0 0 2rem; color: var(--soft); max-width: 38rem; }
+.layout { display: grid; gap: 2rem; }
+.layout > * { min-width: 0; }
+@media (min-width: 52rem) { .layout { grid-template-columns: 19rem 1fr; gap: 3rem; } }
+label, legend { font-weight: 600; }
+.field > label { display: block; margin-bottom: .4rem; }
+.measure { display: flex; gap: .5rem; }
+input[type=text], select {
+  font: inherit; font-size: 1.2rem; color: var(--ink); background: var(--sheet);
+  border: 1px solid var(--control); border-radius: 4px; padding: .6rem .7rem; min-height: 3rem;
+}
+input[type=text] { flex: 1; min-width: 0; width: 0; font-variant-numeric: tabular-nums; }
+input[aria-invalid=true] { border-color: var(--mark); }
+:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+.error { color: var(--mark); margin: .4rem 0 0; min-height: 1.5rem; }
+fieldset { border: 0; padding: 0; margin: .75rem 0 0; }
+legend { padding: 0; margin-bottom: .3rem; }
+.option { display: flex; gap: .65rem; padding: .55rem 0; font-weight: 400; cursor: pointer; }
+.option input { width: 1.15rem; height: 1.15rem; margin: .2rem 0 0; flex: none; accent-color: var(--mark); }
+.option small { display: block; color: var(--soft); font-size: .9rem; }
+.answer { margin: 0; }
+.answer span { display: block; color: var(--soft); }
+.answer strong {
+  display: block; color: var(--mark); font-weight: 600; line-height: 1.15;
+  font-size: clamp(2rem, 7vw, 3.2rem); font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+svg { display: block; width: 100%; height: auto; margin: 1rem 0 1.5rem; background: var(--sheet); border: 1px solid var(--line); }
+svg text { font-size: 21px; fill: var(--ink); text-anchor: middle; font-variant-numeric: tabular-nums; }
+svg .new { fill: var(--mark); font-weight: 600; }
+.wall { fill: var(--fill); stroke: var(--ink); stroke-width: 4; }
+.guide { fill: none; stroke: var(--soft); stroke-width: 1.2; stroke-dasharray: 6 5; }
+.dim { fill: none; stroke: var(--ink); stroke-width: 1.4; }
+.dim.new { fill: none; stroke: var(--mark); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+caption { text-align: left; font-weight: 600; padding-bottom: .4rem; }
+th, td { padding: .55rem .5rem; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+th:first-child { text-align: left; padding-left: 0; }
+thead th { color: var(--soft); font-weight: 400; white-space: normal; vertical-align: bottom; }
+tbody th { font-weight: 400; white-space: normal; }
+@media (max-width: 30rem) { table { font-size: .84rem; } th, td { padding: .55rem .2rem; } }
+.note { color: var(--soft); font-size: .9rem; max-width: 38rem; }
+[hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Calculadora de sección áurea</h1>
+  <p class="intro">Escribe la medida de una pared y obtén la otra en proporción áurea (1 : 1,618).</p>
+
+  <div class="layout">
+    <form id="form" novalidate>
+      <div class="field">
+        <label for="value">Medida de la pared</label>
+        <div class="measure">
+          <input id="value" type="text" inputmode="decimal" autocomplete="off" value="3" aria-describedby="error">
+          <select id="unit" aria-label="Unidad">
+            <option value="m">m</option>
+            <option value="cm">cm</option>
+            <option value="mm">mm</option>
+            <option value="ft">pies</option>
+            <option value="in">pulg</option>
+          </select>
+        </div>
+        <p class="error" id="error" role="alert"></p>
+      </div>
+      <fieldset>
+        <legend>¿Qué quieres calcular?</legend>
+        <label class="option"><input type="radio" name="mode" value="long" checked>
+          <span>El otro lado, más largo<small>Medida × 1,618</small></span></label>
+        <label class="option"><input type="radio" name="mode" value="short">
+          <span>El otro lado, más corto<small>Medida ÷ 1,618</small></span></label>
+        <label class="option"><input type="radio" name="mode" value="split">
+          <span>Dividir esta pared<small>Dos tramos, para ubicar una puerta, una ventana o una columna</small></span></label>
+      </fieldset>
+    </form>
+
+    <section id="result" aria-label="Resultado">
+      <p class="answer" aria-live="polite"><span id="answerLabel"></span><strong id="answer"></strong></p>
+      <svg id="drawing" viewBox="0 0 600 370" role="img" aria-labelledby="drawingTitle"></svg>
+      <div class="scroll">
+        <table>
+          <caption>Medidas en otras unidades</caption>
+          <thead><tr id="head"></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="note">Los valores se muestran redondeados. Las pulgadas fraccionadas se redondean al 1/16 más cercano.</p>
+    </section>
+  </div>
+</main>
+
+<script>
+const PHI = (1 + Math.sqrt(5)) / 2;
+// Metros por unidad y decimales que se muestran.
+const UNITS = {
+  m:  { size: 1,      digits: 3, label: 'm',    name: 'Metros' },
+  cm: { size: 0.01,   digits: 1, label: 'cm',   name: 'Centímetros' },
+  mm: { size: 0.001,  digits: 0, label: 'mm',   name: 'Milímetros' },
+  ft: { size: 0.3048, digits: 2, label: 'pies', name: 'Pies' },
+  in: { size: 0.0254, digits: 2, label: 'pulg', name: 'Pulgadas' }
+};
+const $ = id => document.getElementById(id);
+
+// Acepta coma o punto como separador decimal.
+function parse(text) {
+  const clean = text.trim();
+  if (!/^(\d+([.,]\d*)?|[.,]\d+)$/.test(clean)) return NaN;
+  return Number(clean.replace(',', '.'));
+}
+
+function format(meters, unit) {
+  const { size, digits, label } = UNITS[unit];
+  const n = meters / size;
+  // Por debajo de 1 se usan cifras significativas para no mostrar un cero.
+  const options = n < 1 ? { maximumSignificantDigits: 3 } : { maximumFractionDigits: digits };
+  return new Intl.NumberFormat('es-ES', options).format(n) + ' ' + label;
+}
+
+function feetInches(meters) {
+  const total = Math.round(meters / 0.0254 * 16);
+  const feet = Math.floor(total / 192);
+  const inches = Math.floor(total % 192 / 16);
+  let top = total % 16, bottom = 16;
+  while (top && top % 2 === 0) { top /= 2; bottom /= 2; }
+  return `${feet}′ ${inches}${top ? ` ${top}/${bottom}` : ''}″`;
+}
+
+function calculate(meters, mode) {
+  if (mode === 'long') return [
+    { name: 'Tu pared', meters }, { name: 'El otro lado', meters: meters * PHI, isNew: true }];
+  if (mode === 'short') return [
+    { name: 'Tu pared', meters }, { name: 'El otro lado', meters: meters / PHI, isNew: true }];
+  return [
+    { name: 'Tu pared', meters },
+    { name: 'Tramo mayor', meters: meters / PHI, isNew: true },
+    { name: 'Tramo menor', meters: meters / PHI ** 2, isNew: true }];
+}
+
+// Cotas con marcas diagonales, como en un plano.
+function dimH(x1, x2, y, text, isNew) {
+  const c = isNew ? 'new' : '';
+  return `<path class="dim ${c}" d="M${x1} ${y}H${x2}M${x1 - 6} ${y + 6}l12-12M${x2 - 6} ${y + 6}l12-12"/>
+    <text class="${c}" x="${(x1 + x2) / 2}" y="${y - 12}">${text}</text>`;
+}
+function dimV(x, y1, y2, text, isNew) {
+  const c = isNew ? 'new' : '', mid = (y1 + y2) / 2;
+  return `<path class="dim ${c}" d="M${x} ${y1}V${y2}M${x - 6} ${y1 + 6}l12-12M${x - 6} ${y2 + 6}l12-12"/>
+    <text class="${c}" x="${x - 14}" y="${mid}" transform="rotate(-90 ${x - 14} ${mid})">${text}</text>`;
+}
+
+function draw(sides, mode, unit) {
+  const text = sides.map(s => format(s.meters, unit));
+  const title = `<title id="drawingTitle">${sides.map((s, i) => `${s.name}: ${text[i]}`).join('. ')}</title>`;
+  if (mode === 'split') {
+    const x = 40, w = 520, cut = x + w / PHI;
+    return title + dimH(x, x + w, 85, text[0], false) +
+      `<rect class="wall" x="${x}" y="125" width="${w}" height="120"/>
+       <path class="guide" d="M${cut} 110V310"/>` +
+      dimH(x, cut, 300, text[1], true) + dimH(cut, x + w, 300, text[2], true);
+  }
+  const x = 105, y = 70, w = 440, h = w / PHI;
+  const horizontal = mode === 'long' ? 1 : 0;
+  return title +
+    `<rect class="wall" x="${x}" y="${y}" width="${w}" height="${h}"/>
+     <path class="guide" d="M${x + h} ${y}V${y + h}M${x} ${y + h}A${h} ${h} 0 0 1 ${x + h} ${y}A${w - h} ${w - h} 0 0 1 ${x + w} ${y + w - h}"/>` +
+    dimH(x, x + w, 45, text[horizontal], horizontal === 1) +
+    dimV(75, y, y + h, text[1 - horizontal], horizontal === 0);
+}
+
+function update() {
+  const unit = $('unit').value;
+  const mode = document.querySelector('input[name=mode]:checked').value;
+  const meters = parse($('value').value) * UNITS[unit].size;
+  const valid = meters > 0 && meters <= 1e6;
+  $('error').textContent = valid ? '' :
+    meters > 1e6 ? 'La medida es demasiado grande.' : 'Escribe un número mayor que cero, por ejemplo 3 o 3,50.';
+  $('value').setAttribute('aria-invalid', String(!valid));
+  $('result').hidden = !valid;
+  if (!valid) return;
+
+  const sides = calculate(meters, mode);
+  const created = sides.filter(s => s.isNew);
+  $('answerLabel').textContent = mode === 'split' ? 'Los dos tramos miden' : 'El otro lado mide';
+  $('answer').textContent = created.map(s => format(s.meters, unit)).join(' + ');
+  $('drawing').innerHTML = draw(sides, mode, unit);
+  $('head').innerHTML = '<th scope="col">Unidad</th>' + sides.map(s => `<th scope="col">${s.name}</th>`).join('');
+  const row = (name, show) => `<tr><th scope="row">${name}</th>${sides.map(s => `<td>${show(s.meters)}</td>`).join('')}</tr>`;
+  $('rows').innerHTML = Object.keys(UNITS).map(u => row(UNITS[u].name, m => format(m, u))).join('') +
+    row('Pies y pulgadas', feetInches);
+}
+
+$('form').addEventListener('input', update);
+$('form').addEventListener('submit', e => e.preventDefault());
+update();
+</script>
+</body>
+</html>
