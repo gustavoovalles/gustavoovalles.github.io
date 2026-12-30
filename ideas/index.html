@@ -31,6 +31,7 @@ h1{font-size:clamp(30px,5vw,44px);flex:1 1 280px}
 #cats svg{width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:1.6}
 #cats span{display:flex;justify-content:space-between;align-items:start}
 #cats b{font-size:18px;font-weight:600}
+@media(max-width:600px){#cats a{min-height:88px;padding:8px 10px;overflow-wrap:anywhere}#cats svg{width:36px;height:36px}}
 </style>
 <header class="band"><div class="in"><h1>Biblioteca de ideas</h1>
 <input id="q" type="search" placeholder="Buscar" aria-label="Buscar ideas"><button class="main" id="add">Guardar idea</button></div></header>
@@ -103,7 +104,7 @@ return is('instagram.com')?'Instagram':is('youtube.com')||is('youtu.be')?'YouTub
 const cur=()=>names().find(n=>slug(n)===location.hash.slice(1));
 function draw(){
  const c=cur(),q=norm($('q').value).split(/\s+/).filter(Boolean),s=$('src').value;
- $('cats').innerHTML=`<a href="#todas" ${c?'':'aria-current="page"'}><span>${sym('Estilos').replace(/d="[^"]+"/,'d="M6 6h15v15H6zM27 6h15v15H27zM6 27h15v15H6zM27 27h15v15H27z"')}<b>${rows.length||''}</b></span>Todas</a>`+names().map(n=>`<a href="#${slug(n)}" ${n===c?'aria-current="page"':''}><span>${sym(n)}<b>${rows.filter(r=>r.cat===n).length||''}</b></span>${esc(n)}</a>`).join('');
+ $('cats').innerHTML=`<a href="#todas" ${c?'':'aria-current="page"'}><span>${sym('Estilos').replace(/d="[^"]+"/,'d="M6 6h15v15H6zM27 6h15v15H27zM6 27h15v15H6zM27 27h15v15H27z"')}<b>${rows.length||''}</b></span>Todas</a>`+names().map(n=>`<a href="#${slug(n)}" ${n===c?'aria-current="page"':''}><span>${sym(n)}<b>${rows.filter(r=>r.cat===n).length||''}</b></span>${esc(n).replace('Neuroarq','Neuro&shy;arq')}</a>`).join('');
  $('ttl').textContent=c||'Todas las ideas';
  const v=rows.filter(r=>(!c||r.cat===c)&&(!fav||r.fav)&&(!s||source(r.url)===s)&&q.every(w=>norm([r.title,r.cat,r.note,...(r.tags||[])].join(' ')).includes(w))).sort((a,b)=>(b.at||0)-(a.at||0));
  $('list').innerHTML=v.map(r=>{const u=/^https:\/\//.test(r.url)?esc(r.url):'',p=/^[\w-]+$/.test(r.img||'')?`<img loading="lazy" alt="" src="/_blob/${r.img}">`:sym(r.cat),i=esc(r.id);
@@ -120,7 +121,7 @@ function open(r,v){edit=r?.id||null;touched=!!r;$('f').reset();$('err').textCont
  for(const k in v)$(k).value=v[k];$('nw').hidden=$('cat').value!=='+';$('pw').hidden=!assets;$('dlg').showModal()}
 const vals=()=>Object.fromEntries(['url','title','cat','note','tags','ncat'].map(k=>[k,$(k).value]));
 $('add').onclick=()=>open();$('no').onclick=()=>$('dlg').close();
-$('q').oninput=draw;$('src').onchange=draw;addEventListener('hashchange',draw);
+$('q').oninput=draw;$('src').onchange=draw;addEventListener('hashchange',()=>{draw();document.querySelector('.bar').scrollIntoView()});
 $('fav').onclick=()=>{fav=!fav;$('fav').setAttribute('aria-pressed',fav);draw()};
 $('cat').onchange=()=>{touched=true;$('nw').hidden=$('cat').value!=='+'};
 $('title').oninput=()=>{if(!touched&&!cur())$('cat').value=guess($('title').value)};
